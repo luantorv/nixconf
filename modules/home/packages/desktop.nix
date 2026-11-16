@@ -46,6 +46,7 @@
 
     claude-code
     codex
+    gh
 
     (pkgs.writeShellApplication {
       name = "cpenv";
