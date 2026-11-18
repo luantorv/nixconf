@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Luis
+# SPDX-FileCopyrightText: 2026 Luis Reis Viera
 # SPDX-License-Identifier: Apache-2.0
 
 { config, pkgs, ... }:
@@ -24,6 +24,4 @@
       text = builtins.readFile ./scripts/monitor.sh;
     })
   ];
-
-  programs.steam.enable = true;
 }

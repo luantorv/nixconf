@@ -4,6 +4,8 @@
 { config, pkgs, globalVars, ... }:
 
 {
+  programs.steam.enable = true;
+
   imports = [
     ../modules/nixos/core
     ../modules/nixos/boot/grub.nix
