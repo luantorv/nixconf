@@ -30,7 +30,7 @@
 
     plugins = with pkgs.vimPlugins; [
       # Syntax highlighting
-      nvim-treesitter-legacy.withAllGrammars
+      nvim-treesitter.withAllGrammars
 
       # Autocomplete engine and its sources
       nvim-cmp
@@ -49,7 +49,15 @@
       lspkind-nvim
 
       # Mini-map
-      codewindow-nvim
+      (codewindow-nvim.overrideAttrs (old: {
+        # Its optional semantic highlighting still imports the removed
+        # nvim-treesitter legacy Lua API.
+        dependencies = [ ];
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace lua/codewindow/highlight.lua \
+            --replace-fail 'if config.use_treesitter then' 'if false then'
+        '';
+      }))
 
       # Git integration
       lazygit-nvim

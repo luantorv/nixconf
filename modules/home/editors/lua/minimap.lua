@@ -8,7 +8,9 @@ codewindow.setup({
     auto_enable = false,
     minimap_width = 10,
     use_git = true,
-    use_treesitter = true
+    -- codewindow still depends on the removed nvim-treesitter legacy API for
+    -- semantic colors. Diagnostics, Git markers and viewport bounds still work.
+    use_treesitter = false
 })
 
 vim.keymap.set('n', '<leader>m', codewindow.toggle_minimap, { desc = "Toggle Minimap"})
