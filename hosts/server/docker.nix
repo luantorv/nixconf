@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luis Reis Viera
 # SPDX-License-Identifier: Apache-2.0
 
-{ config, pkgs, globalVars, ... }:
+{ pkgs, ... }:
 
 {
   virtualisation.docker.enable = true;
@@ -13,5 +13,5 @@
     lazydocker
   ];
 
-  users.users.${globalVars.username}.extraGroups = [ "docker" ];
+  # El acceso al daemon se concede por usuario en users.nix.
 }

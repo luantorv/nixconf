@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luis Reis Viera
 # SPDX-License-Identifier: Apache-2.0
 
-{ config, pkgs, globalVars, sops-nix, pkgs-new, plasma-manager, ... }:
+{ sops-nix, pkgs-new, ... }:
 
 {
   imports = [
@@ -9,14 +9,14 @@
     ./boot.nix
     ./hardware.nix
     ./docker.nix
-    ../../modules/home/sops.nix
+    ./users.nix
     #../../modules/nixos/cachyos-kernel.nix
-    ../../profiles/plasma.nix
+    ../../profiles/system/plasma.nix
   ];
 
   home-manager = {
     useUserPackages = true;
-    extraSpecialArgs = { inherit globalVars sops-nix pkgs-new; };
+    extraSpecialArgs = { inherit pkgs-new; };
     sharedModules = [ sops-nix.homeManagerModules.sops ];
     backupFileExtension = "backup";
   };

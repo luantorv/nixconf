@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luis Reis Viera
 # SPDX-License-Identifier: Apache-2.0
 
-{ config, pkgs, globalVars, sops-nix, ... }:
+{ sops-nix, ... }:
 
 {
   imports = [
@@ -9,14 +9,13 @@
     ./boot.nix
     ./hardware.nix
     ./docker.nix
-    ../../modules/home/sops.nix
-    ../../profiles/minimal.nix
+    ./users.nix
+    ../../profiles/system/minimal.nix
     ../../modules/nixos/server.nix
   ];
 
   home-manager = {
     useUserPackages = true;
-    extraSpecialArgs = { inherit globalVars sops-nix; };
     sharedModules = [ sops-nix.homeManagerModules.sops ];
     backupFileExtension = "backup";
   };

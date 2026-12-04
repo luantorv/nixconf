@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luis Ries Viera
 # SPDX-License-Identifier: Apache-2.0
 
-{ config, pkgs, globalVars, ... }:
+{ pkgs, ... }:
 
 {
   # Configure keymap in X11

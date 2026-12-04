@@ -36,30 +36,20 @@
   #outputs = { self, nixpkgs, nixpkgs-new, home-manager, sops-nix, plasma-manager, nix-cachyos-kernel, grub2-themes, ... }:
   outputs = { self, nixpkgs, nixpkgs-new, home-manager, sops-nix, plasma-manager, grub2-themes, ... }:
     let
-      globalVars = {
-        username = "luis";
-        homeDirectory = "/home/luis";
-        system = "x86_64-linux";
-        stateVersion = "26.05";
-
-        wallpaperDir = "/home/luis/Images/Wallpapers"; # Absolute path
-        wallpaperRelativePath = "Images/Wallpapers"; # Relavite to the home
-
-        notesDir = "/data/notas";
-      };
+      system = "x86_64-linux";
+      systemStateVersion = "26.05";
 
       pkgs-new = import nixpkgs-new {
-        inherit (globalVars) system;
+        inherit system;
         config.allowUnfree = true;
       };
     in
     {
       nixosConfigurations = {
         laptop = nixpkgs.lib.nixosSystem {
-          inherit (globalVars) system;
+          inherit system;
           specialArgs = {
-            #inherit globalVars sops-nix home-manager pkgs-new plasma-manager nix-cachyos-kernel grub2-themes;
-            inherit globalVars sops-nix home-manager pkgs-new plasma-manager grub2-themes;
+            inherit systemStateVersion sops-nix pkgs-new plasma-manager grub2-themes;
           };
 
           modules = [
@@ -71,10 +61,9 @@
         };
 
         server = nixpkgs.lib.nixosSystem {
-          inherit (globalVars) system;
+          inherit system;
           specialArgs = {
-            #inherit globalVars sops-nix home-manager nix-cachyos-kernel;
-            inherit globalVars sops-nix home-manager;
+            inherit systemStateVersion sops-nix;
           };
 
           modules = [

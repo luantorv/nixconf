@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luis Reis Viera
 # SPDX-License-Identifier: Apache-2.0
 
-{ config, pkgs, globalVars, ... }:
+{ config, pkgs, ... }:
 
 {
   programs.neovim = {
@@ -85,7 +85,7 @@
         red       = "${config.colors.red}",
         lavanda   = "${config.colors.lavanda}",
         
-        username  = "${globalVars.username}"
+        username  = "${config.home.username}"
       }
 
       -- Options
