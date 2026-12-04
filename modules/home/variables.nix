@@ -19,10 +19,6 @@
   };
 
   config = {
-    home.sessionVariables = {
-      TERMINAL = "foot";
-    };
-
     nixpkgs.config.allowUnfree = true;
   };
 }

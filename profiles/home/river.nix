@@ -17,4 +17,6 @@
 
     ../../modules/home/cliphist.nix
   ];
+
+  home.sessionVariables.TERMINAL = "foot";
 }

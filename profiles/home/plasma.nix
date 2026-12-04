@@ -18,4 +18,6 @@
 
     ../../modules/home/cliphist.nix
   ];
+
+  home.sessionVariables.TERMINAL = "konsole";
 }
