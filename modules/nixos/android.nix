@@ -11,7 +11,6 @@
   environment.systemPackages = with pkgs; [
     android-tools
     libmtp
-    mtpfs
     scrcpy
   ];
 }
