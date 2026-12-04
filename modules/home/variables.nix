@@ -5,6 +5,11 @@
 
 {
   options.nixconf = {
+    flakeConfiguration = lib.mkOption {
+      type = lib.types.str;
+      description = "Flake configuration name used to rebuild the current host";
+    };
+
     notesDirectory = lib.mkOption {
       type = lib.types.str;
       default = "${config.home.homeDirectory}/Notes";

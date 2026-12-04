@@ -20,6 +20,7 @@
     backupFileExtension = "backup";
   };
 
+  nixconf.flakeConfiguration = "server";
   nixpkgs.config.allowUnfree = true;
   networking.hostName = "server";
 }

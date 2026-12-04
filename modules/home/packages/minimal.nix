@@ -35,7 +35,10 @@
 
     (pkgs.writeShellApplication {
       name = "gen-mt";
-      text = builtins.readFile ./scripts/gen-mt.sh;
+      text = builtins.replaceStrings
+        [ "@flakeConfiguration@" ]
+        [ config.nixconf.flakeConfiguration ]
+        (builtins.readFile ./scripts/gen-mt.sh);
     })
   ];
 }

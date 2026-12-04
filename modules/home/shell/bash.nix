@@ -32,7 +32,7 @@
       shell = "nix shell";
       ns = "nix-shell -p";
       
-      gen-rb = "sudo nixos-rebuild switch --flake ~/nixconf#laptop";
+      gen-rb = "sudo nixos-rebuild switch --flake ~/nixconf#${config.nixconf.flakeConfiguration}";
       gen-up = "nix flake update ~/nixconf";
       gen-gc = "sudo nix-collect-garbage --delete-older-than 7d";
       gen-op = "nix-store --optimise";

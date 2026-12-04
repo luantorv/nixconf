@@ -7,53 +7,60 @@ let
   cfg = config.nixconf.users;
 in
 {
-  options.nixconf.users = lib.mkOption {
-    description = "Users managed by this NixOS configuration";
-    default = { };
-    type = lib.types.attrsOf (lib.types.submodule ({ name, ... }: {
-      options = {
-        description = lib.mkOption {
-          type = lib.types.str;
-          default = name;
-          description = "Human-readable account description";
-        };
+  options.nixconf = {
+    flakeConfiguration = lib.mkOption {
+      type = lib.types.str;
+      description = "Flake configuration name used to rebuild this host";
+    };
 
-        homeDirectory = lib.mkOption {
-          type = lib.types.str;
-          default = "/home/${name}";
-          description = "Absolute path to the user's home directory";
-        };
+    users = lib.mkOption {
+      description = "Users managed by this NixOS configuration";
+      default = { };
+      type = lib.types.attrsOf (lib.types.submodule ({ name, ... }: {
+        options = {
+          description = lib.mkOption {
+            type = lib.types.str;
+            default = name;
+            description = "Human-readable account description";
+          };
 
-        homeStateVersion = lib.mkOption {
-          type = lib.types.str;
-          description = "Home Manager state version for this user";
-        };
+          homeDirectory = lib.mkOption {
+            type = lib.types.str;
+            default = "/home/${name}";
+            description = "Absolute path to the user's home directory";
+          };
 
-        shell = lib.mkOption {
-          type = lib.types.package;
-          default = pkgs.zsh;
-          description = "Login shell";
-        };
+          homeStateVersion = lib.mkOption {
+            type = lib.types.str;
+            description = "Home Manager state version for this user";
+          };
 
-        extraGroups = lib.mkOption {
-          type = lib.types.listOf lib.types.str;
-          default = [ ];
-          description = "Supplementary groups assigned to the user";
-        };
+          shell = lib.mkOption {
+            type = lib.types.package;
+            default = pkgs.zsh;
+            description = "Login shell";
+          };
 
-        authorizedKeys = lib.mkOption {
-          type = lib.types.listOf lib.types.str;
-          default = [ ];
-          description = "SSH public keys authorized for the user";
-        };
+          extraGroups = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+            description = "Supplementary groups assigned to the user";
+          };
 
-        homeModules = lib.mkOption {
-          type = lib.types.listOf lib.types.deferredModule;
-          default = [ ];
-          description = "Home Manager modules enabled for the user";
+          authorizedKeys = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+            description = "SSH public keys authorized for the user";
+          };
+
+          homeModules = lib.mkOption {
+            type = lib.types.listOf lib.types.deferredModule;
+            default = [ ];
+            description = "Home Manager modules enabled for the user";
+          };
         };
-      };
-    }));
+      }));
+    };
   };
 
   config = {
@@ -74,6 +81,8 @@ in
         homeDirectory = user.homeDirectory;
         stateVersion = user.homeStateVersion;
       };
+
+      nixconf.flakeConfiguration = config.nixconf.flakeConfiguration;
     }) cfg;
   };
 }

@@ -19,6 +19,7 @@
     backupFileExtension = "backup";
   };
 
+  nixconf.flakeConfiguration = "laptop";
   nixpkgs.config.allowUnfree = true;
   networking.hostName = "nichos";
 }

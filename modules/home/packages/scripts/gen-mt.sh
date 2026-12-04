@@ -19,7 +19,7 @@ notify() {
 
 notify "Mantenimiento" "Iniciando actualización y limpieza del sistema..." "normal" "system-software-update"
 
-if sudo nixos-rebuild switch --flake ~/nixconf#laptop; then
+if sudo nixos-rebuild switch --flake ~/nixconf#@flakeConfiguration@; then
     sudo nix-collect-garbage --delete-older-than 7d
     nix-store --optimise
     notify "Mantenimiento" "Sistema actualizado y optimizado con éxito" "low" "checkbox-checked-symbolic"
