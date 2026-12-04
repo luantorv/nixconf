@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-`flake.nix` is the entry point and defines shared variables plus the `laptop` and `server` NixOS configurations. Keep machine-specific settings in `hosts/<host>/`; each host selects a bundle from `profiles/` (`minimal.nix`, `river.nix`, or `plasma.nix`). Reusable system modules belong in `modules/nixos/`, while Home Manager configuration belongs in `modules/home/`. Development-shell flakes live under `shells/`. Put explanatory material in `docs/` and images in `assets/`. See `docs/MODULES.md` before changing imports or module arguments.
+`flake.nix` is the entry point and defines the `laptop` and `server` NixOS configurations. Keep machine-specific settings in `hosts/<host>/`; each host selects a system bundle from `profiles/system/`, while `hosts/<host>/users.nix` assigns a bundle from `profiles/home/` to each user. Reusable system modules belong in `modules/nixos/`, while Home Manager configuration belongs in `modules/home/`. Development-shell flakes live under `shells/`. Put explanatory material in `docs/` and images in `assets/`. See `docs/MODULES.md` before changing imports or module arguments.
 
 ## Build, Test, and Development Commands
 

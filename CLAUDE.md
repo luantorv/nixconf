@@ -76,6 +76,7 @@ Secrets use `sops-nix` with age identities derived from SSH ed25519 keys. `secre
 
 1. Copy `hardware-configuration.nix` from `nixos-generate-config` output into `hosts/<newmachine>/`.
 2. Create `hosts/<newmachine>/default.nix` importing hardware files and a profile.
-3. Create `hosts/<newmachine>/users.nix` and import the required reusable users.
-4. Add a `nixosConfigurations.<newmachine>` entry in `flake.nix` with the appropriate `specialArgs`.
-5. Bootstrap SOPS for each user that enables personal secrets (see `docs/SECRETS.md`).
+3. Set `nixconf.flakeConfiguration = "<newmachine>"` in the host module.
+4. Create `hosts/<newmachine>/users.nix` and import the required reusable users.
+5. Add a `nixosConfigurations.<newmachine>` entry in `flake.nix` with the appropriate `specialArgs`.
+6. Bootstrap SOPS for each user that enables personal secrets (see `docs/SECRETS.md`).

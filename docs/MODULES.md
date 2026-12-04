@@ -33,6 +33,8 @@ Each host imports:
 
 For example, the laptop imports `profiles/system/plasma.nix`, while the server imports `profiles/system/minimal.nix`.
 
+Each host also sets `nixconf.flakeConfiguration` to its output name (`laptop` or `server`). The user adapter propagates this value to Home Manager so shared maintenance commands rebuild the current host instead of assuming a particular profile.
+
 The host also configures the Home Manager NixOS module. `sharedModules` makes the SOPS Home Manager options available, but no secrets are declared until a user's personal module imports `modules/home/sops.nix`.
 
 ## 3. `modules/nixos/users.nix` — multi-user adapter
