@@ -13,10 +13,10 @@ The repository separates machine capabilities from user environments:
 
 | Flake output | Hostname | System profile | Home profile |
 |---|---|---|---|
-| `laptop` | `nichos` | Plasma | Plasma |
+| `laptop` | `nichos` | Plasma | Plasma, River |
 | `server` | `server` | Minimal | Minimal |
 
-Both hosts currently include the reusable `luis` account. Their groups, SSH keys, and Home Manager profiles are selected independently.
+Each host selects its users independently and can assign host-specific groups, SSH keys, and Home Manager profiles to them.
 
 ## Structure
 
@@ -39,7 +39,7 @@ Both hosts currently include the reusable `luis` account. Their groups, SSH keys
 │   └── system/             # minimal, River, and Plasma system profiles
 ├── shells/                  # Language-specific development flakes
 ├── users/
-│   └── luis/               # Reusable identity and personal settings
+│   └── <user>/             # Reusable identity and personal settings
 ├── flake.nix
 └── flake.lock
 ```
