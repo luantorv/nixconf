@@ -5,6 +5,9 @@
 
 {
   imports = [
+    ./appearance.nix
+    ./panels.nix
     ./plasma.nix
+    ./shortcuts.nix
   ];
 }
