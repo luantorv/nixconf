@@ -10,7 +10,6 @@
     ./hardware.nix
     ./docker.nix
     ./users.nix
-    #../../modules/nixos/cachyos-kernel.nix
     ../../profiles/system/plasma.nix
   ];
 

@@ -24,16 +24,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Kernel optimizado de CachyOS (con cache binario en Hydra CI).
-    # Rama `release`: solo kernels ya construidos y presentes en el cache.
-    #nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
-
     grub2-themes = {
       url = "github:vinceliuice/grub2-themes";
     };
   };
 
-  #outputs = { self, nixpkgs, nixpkgs-new, home-manager, sops-nix, plasma-manager, nix-cachyos-kernel, grub2-themes, ... }:
   outputs = { self, nixpkgs, nixpkgs-new, home-manager, sops-nix, plasma-manager, grub2-themes, ... }:
     let
       system = "x86_64-linux";
