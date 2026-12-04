@@ -5,8 +5,6 @@
   description = "NixOS configuration";
 
   inputs = {
-    nixpkgs-new.url = "github:nixos/nixpkgs/nixos-unstable";
-
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
     home-manager = {
@@ -29,22 +27,17 @@
     };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-new, home-manager, sops-nix, plasma-manager, grub2-themes, ... }:
+  outputs = { self, nixpkgs, home-manager, sops-nix, plasma-manager, grub2-themes, ... }:
     let
       system = "x86_64-linux";
       systemStateVersion = "26.05";
-
-      pkgs-new = import nixpkgs-new {
-        inherit system;
-        config.allowUnfree = true;
-      };
     in
     {
       nixosConfigurations = {
         laptop = nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = {
-            inherit systemStateVersion sops-nix pkgs-new plasma-manager grub2-themes;
+            inherit systemStateVersion sops-nix plasma-manager grub2-themes;
           };
 
           modules = [

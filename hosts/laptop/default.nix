@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luis Reis Viera
 # SPDX-License-Identifier: Apache-2.0
 
-{ sops-nix, pkgs-new, ... }:
+{ sops-nix, ... }:
 
 {
   imports = [
@@ -15,7 +15,6 @@
 
   home-manager = {
     useUserPackages = true;
-    extraSpecialArgs = { inherit pkgs-new; };
     sharedModules = [ sops-nix.homeManagerModules.sops ];
     backupFileExtension = "backup";
   };
