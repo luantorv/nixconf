@@ -20,7 +20,7 @@ in
       inside-color = "00000000";
       separator-color = "00000000";
       indicator-radius = 120;
-      indicator-thicknes = 15;
+      indicator-thickness = 15;
       show-failed-attempts = true;
     };
   };

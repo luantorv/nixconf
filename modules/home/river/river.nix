@@ -10,7 +10,7 @@ in
   systemd.user.targets.river-session = {
     Unit = {
       Description = "river compositor session";
-      Decumentation = [ "man:river(1)" ];
+      Documentation = [ "man:river(1)" ];
       BindsTo = [ "graphical-session.target" ];
       Wants = [ "graphical-session-pre.target" "tray.target" ];
       After = [ "graphical-session-pre.target" ];
@@ -22,11 +22,9 @@ in
     text = ''
       #!/bin/sh
 
-      # Importar variables del entorno de systemd y activar el target gráfico
+      # Importar variables del entorno de systemd y activar la sesión de River
       dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=river
-      systemctl --user start graphical-session.target
-      systemctl --user start mako
-      systemctl --user start udiskie
+      systemctl --user start river-session.target
 
       # Configuración básica
       riverctl set-repeat 50 300
@@ -149,7 +147,6 @@ in
       riverctl map normal Super L spawn 'pgrep wofi && pkill wofi || (echo -e "1. Bloquear\n2. Sesion\n3. Reiniciar\n4. Apagar\n5. Hibernar\n6. Portapapeles" | wofi --dmenu --header "SISTEMA:" | awk "{print \$2}" | xargs -I{} sh -c "case {} in Bloquear) swaylock -f;; Sesion) riverctl exit;; Reiniciar) reboot;; Apagar) poweroff;; Hibernar) systemctl hibernate;; Portapapeles) cliphist wipe;; esac")'
 
       # Portapapeles
-      riverctl spawn "systemctl --user start cliphist"
       riverctl map normal Super V spawn "sh -c 'pgrep wofi && pkill wofi || (cliphist list | wofi --dmenu --prompt 'Portapapeles' | cliphist decode | wl-copy)' "
 
       # Super 0 -> Enviar ventanas de la pantalla actual al otro monitor
@@ -179,13 +176,6 @@ in
       riverctl map normal None Print    spawn 'grim - | swappy -f - && notify-send "Captura" "Imagen guardada o copiada" -i camera'
       riverctl rule-add -app-id 'swappy' float
 
-      # Layout
-      riverctl default-layout rivertile
-      rivertile -view-padding 0 -outer-padding 0 &
-
-      # Iniciar waybar
-      pkill waybar
-      (sleep 2 && waybar) &
     '';
   };
 }

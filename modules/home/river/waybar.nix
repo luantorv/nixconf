@@ -55,7 +55,7 @@
           format-ethernet = "ETH: CONECTED";
           format-disconnected = "RED: OFF";
           tooltip-format-wifi = "{ifname} - {ipaddr}/{cidr}";
-          tooltip-format-ethernet = "{ifanme} - {ipaddr}";
+          tooltip-format-ethernet = "{ifname} - {ipaddr}";
           on-click = "foot --app-id=float-term -e nmtui";
         };
 
@@ -124,7 +124,7 @@
             critical = 10;
           };
           format = "BAT:{capacity}%";
-          format-charning = "CHR:{capacity}%";
+          format-charging = "CHR:{capacity}%";
           format-plugged = "PWR:{capacity}%";
           format-alt = "TIME: {time}";
           tooltip = false;
@@ -264,15 +264,15 @@
         padding: 0 10px;
       }
 
-      #battery.charning, #battery.plugged {
+      #battery.charging, #battery.plugged {
         color: ${config.colors.white};
       }
 
-      #battery.warning:not(.charning) {
+      #battery.warning:not(.charging) {
         color: ${config.colors.sand};
       }
 
-      #battery.critical:not(.charning) {
+      #battery.critical:not(.charging) {
         color: ${config.colors.red};
         animation-name: blink;
         animation-duration: 0.5s;

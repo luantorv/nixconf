@@ -6,6 +6,7 @@
 {
   imports = [
     ./foot.nix
+    ./kanshi.nix
     ./mako.nix
     ./river.nix
     ./swaylock.nix

@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Luis
 # SPDX-License-Identifier: Apache-2.0
 
-{ config, pkgs, ... }:
+{ ... }:
 
 {
   services.kanshi = {
     enable = true;
-    systemdTarget = "wayland-session@river.target";
+    systemdTarget = "river-session.target";
     settings = [
       {
         profile.name = "undocked";
@@ -22,7 +22,7 @@
         profile.outputs = [
           {
             criteria = "eDP-1";
-            status = "enable"; 
+            status = "enable";
           }
           {
             criteria = "*";

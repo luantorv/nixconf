@@ -8,7 +8,7 @@
     ../../modules/home/packages/minimal.nix
 
     ../../modules/home/editors
-    ../../modules/home/files
+    ../../modules/home/files/yazi.nix
 
     ../../modules/home/shell
     ../../modules/home/terminal/btop.nix
