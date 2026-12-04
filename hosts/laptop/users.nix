@@ -6,6 +6,7 @@
 {
   imports = [
     ../../users/luis
+    ../../users/lual
   ];
 
   nixconf.users.luis = {
@@ -14,5 +15,13 @@
       "docker"
     ];
     homeModules = [ ../../profiles/home/plasma.nix ];
+  };
+
+  nixconf.users.lual = {
+    extraGroups = [
+      "adbusers"
+      "docker"
+    ];
+    homeModules = [ ../../profiles/home/river.nix ];
   };
 }
