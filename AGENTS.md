@@ -14,7 +14,7 @@
 
 ## Coding Style & Naming Conventions
 
-Use two-space indentation in Nix files, one attribute per line where blocks grow, and trailing semicolons. Preserve the SPDX header used by existing source files. Prefer lowercase descriptive filenames such as `systemd-boot.nix`; use `default.nix` as the import boundary for a module directory. Keep host-only values out of reusable modules and pass shared values through `globalVars` or explicit module arguments. No repository-wide formatter is configured, so match surrounding code and inspect `git diff --check` before committing.
+Use two-space indentation in Nix files, one attribute per line where blocks grow, and trailing semicolons. Preserve the SPDX header used by existing source files. Prefer lowercase descriptive filenames such as `systemd-boot.nix`; use `default.nix` as the import boundary for a module directory. Keep host-only values out of reusable modules and pass shared values through explicit module options or arguments. No repository-wide formatter is configured, so match surrounding code and inspect `git diff --check` before committing.
 
 ## Testing Guidelines
 

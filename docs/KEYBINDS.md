@@ -1,6 +1,6 @@
 # Keybinds
 
-Keyboard shortcuts used by default. You can change them in `nixconf/home-manager/modules/river.nix`
+Default River keyboard shortcuts. They are defined in `modules/home/river/river.nix`.
 
 ## General
 
@@ -13,13 +13,13 @@ Keyboard shortcuts used by default. You can change them in `nixconf/home-manager
 | Super + L | Open/close energy menu |
 | Super + C | Open VSCodium |
 | Super + E | Open yazi |
-| Super + U | Open yazi on mounted disks dir |
+| Super + U | Open yazi in the removable-media directory |
 | Super + T | Open/close btop |
 | Super + Shift + D | Open Discord |
 | Super + Shift + E | Open Thunar |
 | Super + Alt + E | Exit WM (River) |
-| Super + Z | Translate Selected Text |
-| Super + Shift + L | Enable/Disable Read Mode |
+| Super + Z | Translate selected text |
+| Super + Shift + L | Enable or disable read mode |
 
 ## Power Modes
 
@@ -44,7 +44,7 @@ Keyboard shortcuts used by default. You can change them in `nixconf/home-manager
 | Super + Period | Main window decreases 5% |
 | Super + Comma | Main window increases 5% |
 
-## Navegate for tags
+## Tag navigation
 
 | Keybind | Action |
 |---------|--------|
@@ -56,14 +56,14 @@ Keyboard shortcuts used by default. You can change them in `nixconf/home-manager
 | Keybind | Action |
 |---------|--------|
 | Super + N | Open a floating terminal in `nixconf.notesDirectory` |
-| Super + Shift + N | (Super + N) + create a new note and open it in neovim |
+| Super + Shift + N | Create a note and open it in Neovim |
 
-## Screenshoots
+## Screenshots
 
 | Keybind | Action |
 |---------|--------|
-| Super + Shift + P | Select rectangular screenshoot |
-| Print | Complete monitor screenshoot |
+| Super + Shift + P | Capture a selected rectangle |
+| Print | Capture the current output |
 
 ## Wallpapers
 
@@ -79,8 +79,8 @@ Keyboard shortcuts used by default. You can change them in `nixconf/home-manager
 |---------|--------|
 | XF86AudioRaiseVolume | Increase volume 5% |
 | XF86AudioLowerVolume | Decrease volume 5% |
-| XF86AudioMute | Mute volumes audio output |
-| XF86AudioMicMute | Mute volumes audio input |
+| XF86AudioMute | Mute or unmute audio output |
+| XF86AudioMicMute | Mute or unmute audio input |
 | XF86AudioPlay | Play/Pause |
 | XF86AudioNext | Next |
 | XF86AudioPrev | Previous |

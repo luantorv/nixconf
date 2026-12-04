@@ -1,161 +1,154 @@
-# Installation
+# Installation and Updating
 
 ## Prerequisites
 
-All three scenarios assume you have booted into a NixOS live environment or an existing NixOS system. The configuration uses flakes, so nix with flakes support is required throughout.
+The target must be NixOS with flakes available. If flakes are not enabled in the environment running the command, append:
 
-If your current nix version does not have flakes enabled, add this flag to every nix command used below:
-
-```
---extra-experimental-features 'nix-command flakes'
+```text
+--extra-experimental-features "nix-command flakes"
 ```
 
-Or enable it permanently in your current session:
+The repository currently exposes two NixOS configurations:
 
-```bash
-export NIX_CONFIG="experimental-features = nix-command flakes"
-```
+- `laptop`: Plasma desktop and graphical Home Manager profile.
+- `server`: Minimal system and Home Manager profile.
 
-### 1. Fresh NixOS install (post-installer)
+## Configure users before installation
 
-This assumes you have just finished partitioning and mounting your drives and have generated a `hardware-configuration.nix` via `nixos-generate-config`.
+User identities are reusable, while profile selection and permissions are host-specific.
 
-- Clone the repository
-
-```bash
-git clone https://github.com/luantorv/nixconf.git /mnt/etc/nixos
-cd /mnt/etc/nixos
-```
-
-- Copy your hardware configuration
-
-```bash
-cp /etc/nixos/hardware-configuration.nix hosts/laptop/hardware-configuration.nix
-```
-
-- Configure your user
-
-Create `users/youruser/default.nix` with your reusable account definition:
+Create `users/alice/default.nix`:
 
 ```nix
-nixconf.users.youruser = {
-  homeDirectory = "/home/youruser";
-  homeStateVersion = "26.05";
-  extraGroups = [ "networkmanager" "wheel" ];
-};
+{ ... }:
+
+{
+  nixconf.users.alice = {
+    description = "Alice";
+    homeDirectory = "/home/alice";
+    homeStateVersion = "26.05";
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+    ];
+  };
+}
 ```
 
-Then import that directory and select a Home Manager profile in `hosts/laptop/users.nix`. See `docs/MODULES.md` for a complete example.
+Then select Alice on the laptop in `hosts/laptop/users.nix`:
 
-- Install
+```nix
+{ ... }:
 
-```bash
-nixos-install --flake /mnt/etc/nixos#laptop
+{
+  imports = [
+    ../../users/alice
+  ];
+
+  nixconf.users.alice = {
+    extraGroups = [
+      "adbusers"
+      "docker"
+    ];
+    homeModules = [ ../../profiles/home/plasma.nix ];
+  };
+}
 ```
 
-- Reboot
+Remove the existing Luis import and settings if the machine should not have that account. Do not change `homeStateVersion` after the user's first successful Home Manager activation without first reading the Home Manager release notes.
+
+See [MODULES.md](./MODULES.md) for multi-user and per-host variations. Configure [SOPS](./SECRETS.md) separately for users who need personal secrets.
+
+## Fresh NixOS installation
+
+This assumes the target filesystems are mounted under `/mnt` and hardware configuration has been generated with:
 
 ```bash
+nixos-generate-config --root /mnt
+```
+
+Clone the repository beside the generated configuration so the non-empty `/mnt/etc/nixos` directory is not overwritten:
+
+```bash
+git clone https://github.com/luantorv/nixconf.git /mnt/etc/nixconf
+cp /mnt/etc/nixos/hardware-configuration.nix /mnt/etc/nixconf/hosts/laptop/hardware-configuration.nix
+cd /mnt/etc/nixconf
+```
+
+Configure the intended users as described above. Newly created files must be added to the Git index because flakes ignore untracked files:
+
+```bash
+git add users/alice hosts/laptop/users.nix
+```
+
+Then evaluate the flake:
+
+```bash
+nix flake check --no-build
+```
+
+Install the selected host:
+
+```bash
+nixos-install --flake /mnt/etc/nixconf#laptop
 reboot
 ```
 
-After rebooting, the repository will be at `/etc/nixos`. Future rebuilds are done from there.
+After reboot, the repository will be available at `/etc/nixconf` on the installed system.
 
-### 2. Applying to an existing NixOS system
+## Applying to an existing NixOS system
 
-This assumes NixOS is already running and you want to replace your current configuration with this one.
-
-- Clone the repository
+Clone the repository and copy the current hardware configuration:
 
 ```bash
 git clone https://github.com/luantorv/nixconf.git ~/nixconf
 cd ~/nixconf
-```
-
-- Copy your hardware configuration
-
-```bash
 cp /etc/nixos/hardware-configuration.nix hosts/laptop/hardware-configuration.nix
 ```
 
-- Configure your user
+Configure users and add any new files to the Git index:
 
-Create `users/youruser/default.nix` with your reusable account definition:
-
-```nix
-nixconf.users.youruser = {
-  homeDirectory = "/home/youruser";
-  homeStateVersion = "26.05";
-  extraGroups = [ "networkmanager" "wheel" ];
-};
+```bash
+git add users/alice hosts/laptop/users.nix
 ```
 
-Then import that directory and select a Home Manager profile in `hosts/laptop/users.nix`. See `docs/MODULES.md` for a complete example.
+Then evaluate and build without activating:
 
-- Apply
+```bash
+nix flake check --no-build
+sudo nixos-rebuild build --flake .#laptop
+```
+
+Inspect any warnings and activate only after the build succeeds:
 
 ```bash
 sudo nixos-rebuild switch --flake .#laptop
 ```
 
-- (Optional) Move to `/etc/nixos`
+Replace `laptop` with `server` when operating on the server configuration.
 
-If you want the configuration to live in the conventional location:
+## Standalone Home Manager
 
-```bash
-sudo mv ~/nixconf /etc/nixos
-```
+Standalone Home Manager is not currently exposed by this flake. The repository uses Home Manager as a NixOS module and does not define `homeConfigurations`, so `home-manager switch --flake .#<user>` will not work without adding a standalone output and adapting the required module arguments.
 
-Future rebuilds:
+## Updating the repository
 
-```bash
-cd /etc/nixos && sudo nixos-rebuild switch --flake .#laptop
-```
-
-### 3. Home Manager only (without managing the system)
-
-This scenario applies if you are running NixOS (or another Linux distribution) and only want to manage your user environment, without this flake touching system-level configuration.
-
->[!NOTE] 
-> This configuration uses Home Manager as a NixOS module. Running it standalone requires minor adjustments. See the note at the end of this section.
-
-- Install Home Manager (standalone)
+Pull configuration changes, evaluate, build, and then activate:
 
 ```bash
-nix run home-manager/master -- init --switch
-```
-
-- Clone the repository
-
-```bash
-git clone https://github.com/luantorv/nixconf.git ~/nixconf
-cd ~/nixconf
-```
-
-- Adjust global variables
-
-Edit `flake.nix` and set your username and home directory.
-
-- Apply
-
-```bash
-home-manager switch --flake .#youruser
-```
-
-> This requires adding a homeConfigurations output to `flake.nix` that points directly to the desired profile's home modules, since the standalone mode does not go through `nixosModules.home-manager`. The system-level modules (`modules/nixos/`) will have no effect in this scenario.
-
-# Updating
-
-- Pull the latest changes and rebuild:
-
-```bash
-git pull
+git pull --ff-only
+nix flake check --no-build
+sudo nixos-rebuild build --flake .#laptop
 sudo nixos-rebuild switch --flake .#laptop
 ```
 
-To update flake inputs (nixpkgs, home-manager, etc.) before rebuilding:
+To update pinned inputs, update `flake.lock` deliberately and review the result before rebuilding:
 
 ```bash
 nix flake update
-sudo nixos-rebuild switch --flake .#laptop
+git diff -- flake.lock
+nix flake check --no-build
+sudo nixos-rebuild build --flake .#laptop
 ```
+
+Commit `flake.lock` together with the input update after every affected host builds successfully.

@@ -1,161 +1,125 @@
 # NixConf
 
-My personal [NixOS](https://nixos.org) configuration using [Home Manager](https://github.com/nix-community/home-manager) and [SOPS](https://getsops.io) as a flake module.
+Personal NixOS configuration for a Plasma laptop and a minimal server, managed as a flake with Home Manager and SOPS.
 
-Contains separate [system profiles](https://github.com/luantorv/nixconf/tree/main/profiles/system) and [Home Manager profiles](https://github.com/luantorv/nixconf/tree/main/profiles/home) for minimal, River, and Plasma configurations. Each host independently selects which users exist and which Home Manager profile each user receives.
+The repository separates machine capabilities from user environments:
+
+- `profiles/system/` selects NixOS services, boot configuration, and desktop availability.
+- `profiles/home/` selects Home Manager packages and preferences.
+- `users/` stores reusable user identities and personal settings.
+- `hosts/<host>/users.nix` decides which users exist on each machine and grants host-specific permissions.
+
+## Hosts
+
+| Flake output | Hostname | System profile | Home profile |
+|---|---|---|---|
+| `laptop` | `nichos` | Plasma | Plasma |
+| `server` | `server` | Minimal | Minimal |
+
+Both hosts currently include the reusable `luis` account. Their groups, SSH keys, and Home Manager profiles are selected independently.
 
 ## Structure
 
-```sh
+```text
 .
-├── assets/            # Wallpapers and screenshots
-├── docs/              # Configuration documentation
-│   ├── INSTALLATION and UPDATING.md
-│   ├── KEYBINDS.md
-│   └── SECRETS.md
-├── flake.nix          # Flake inputs and NixOS configurations
-├── hosts/             # Per-machine configuration
+├── assets/                 # Wallpapers and screenshots
+├── docs/                   # Installation and configuration guides
+├── hosts/                  # Hardware and per-machine composition
 │   ├── laptop/
 │   │   ├── default.nix
-│   │   ├── boot.nix
-│   │   ├── docker.nix
-│   │   ├── hardware-configuration.nix
-│   │   ├── hardware.nix
 │   │   └── users.nix
 │   └── server/
 │       ├── default.nix
-│       ├── boot.nix
-│       ├── docker.nix
-│       ├── hardware-configuration.nix
-│       ├── hardware.nix
 │       └── users.nix
 ├── modules/
-│   ├── home/          # Home Manager modules
-│   │   ├── desktop/
-│   │   ├── editors/
-│   │   ├── files/
-│   │   ├── packages/
-│   │   ├── plasma/
-│   │   ├── river/
-│   │   ├── shell/
-│   │   ├── terminal/
-│   │   └── theme/
-│   └── nixos/         # NixOS modules
-│       ├── boot/
-│       ├── core/
-│       └── scripts/
-├── profiles/          # System and Home Manager bundles
-│   ├── home/
-│   │   ├── minimal.nix
-│   │   ├── plasma.nix
-│   │   └── river.nix
-│   └── system/
-│       ├── minimal.nix
-│       ├── plasma.nix
-│       └── river.nix
-├── shells/            # Dirs with flakes for devShell templates
-│   ├── node/
-│   ├── py-basic/
-│   └── py-notebooks/
-├── secrets/           # Secrets handled by SOPS
-├── users/             # Reusable user definitions and preferences
-│   └── luis/
-├── CREDITS.md
-└── README.md
+│   ├── home/               # Reusable Home Manager modules
+│   └── nixos/              # Reusable NixOS modules
+├── profiles/
+│   ├── home/               # minimal, River, and Plasma user profiles
+│   └── system/             # minimal, River, and Plasma system profiles
+├── shells/                  # Language-specific development flakes
+├── users/
+│   └── luis/               # Reusable identity and personal settings
+├── flake.nix
+└── flake.lock
 ```
+
+See [Modules and Importing](./docs/MODULES.md) for the complete composition model and instructions for adding another user.
 
 ## Profiles
 
 ### Minimal
 
-| Components |  |
-|---|---|
-| WM/DE | TTY (CLI/TUI only) |
-| Shell | [Bash](https://www.gnu.org/software/bash/) |
-| Editor | [NeoVim](https://neovim.io/) |
-| File Manager | [yazi](https://github.com/sxyazi/yazi) |
-| System Monitor | [btop](https://github.com/aristocratos/btop) |
-| Fetch | [fastfetch](https://github.com/fastfetch-cli/fastfetch) - [onefetch](https://github.com/o2sh/onefetch) |
-| CLI Utilities | [atuin](https://github.com/atuinsh/atuin) - [zoxide](https://github.com/ajeetdsouza/zoxide) - [eza](https://github.com/eza-community/eza) - [fzf](https://github.com/junegunn/fzf) - [bat](https://github.com/sharkdp/bat) - [fd](https://github.com/sharkdp/fd) - [ripgrep](https://github.com/BurntSushi/ripgrep) |
-| TUI tools| [lazygit](https://github.com/jesseduffield/lazygit) - [lazydocker](https://github.com/jesseduffield/lazydocker) |
-
-### Desktop
-
-> Isn't a profile, but is the common packages and modules for graphical profiles (with GUIs).
-
-| Components | |
-|---|---|
-| Editors | [NeoVim](https://neovim.io/) - [VSCodium](https://vscodium.com/) |
-| Browser | [Brave](https://brave.com/) |
-| Office Suite | [OnlyOffice](https://www.onlyoffice.com/) |
-| GUI Dev Tools | [DBeaver](https://dbeaver.io/) - [Boxes](https://apps.gnome.org/es/Boxes/) |
-| Brightness Control | [brightnessctl](https://github.com/Hummer12007/brightnessctl) |
-| Media Tools | [mpv](https://mpv.io) |
-| Sound | [pamixer](https://github.com/cdemoulins/pamixer) - [playerctl](https://github.com/acrisci/playerctl) |
-| Screenshoot Tools | [grim](https://gitlab.freedesktop..org/emersion/grim) - [slurp](https://github.com/emersion/slurp) - [swappy](https://github.com/jtheoof/swappy) |
-| Clipboard | [wl-clipboard](https://github.com/bugaevc/wl-clipboard) - [cliphist](https://github.com/sentriz/cliphist) |
-| Game Apps | [Steam](https://store.steampowered.com) - [Discord](https://discordapp.com) - [PrismLauncher](https://prismlauncher.org) - [KMahjongg](https://invent.kde.org/games/kmanjongg) - [KMines](https://invent.kde.org/games/kmines)|
+The minimal Home Manager profile provides a Zsh and Starship environment with Neovim, yazi, btop, fastfetch/hyfetch, Git utilities, archive tools, and common CLI/TUI programs. The corresponding system profile avoids graphical desktop services and is used by the server.
 
 ### River
 
-<div align="center">
-  <img src="assets/screenshoots/river/foot-fastfetch.png" alt="Fastfetch" width="45%">
-  <img src="assets/screenshoots/river/waybar.png" alt="Waybar" width="45%">
-  <img src="assets/screenshoots/river/wofi.png" alt="Wofi launcher" width="45%">
-  <img src="assets/screenshoots/river/wofi-energy_menu.png" alt="Wofi power menu" width="45%">
-  <img src="assets/screenshoots/river/nvim.png" alt="Vim" width="45%">
-  <img src="assets/screenshoots/river/btop.png" alt="Htop" width="45%">
-</div>
+The River profile provides the River Wayland compositor with Foot, Waybar, Wofi, Mako, Swaylock, Thunar, screenshot tools, clipboard integration, and custom keybindings.
 
-| Components |  |
-|---|---|
-| WM | [River (wayland)](https://codeberg.org/river/river-classic) |
-| Terminal | [Foot](https://codeberg.org/dnkl/foot/) |
-| File Manager | [Thunar](https://gitlab.xfce.org/xfce/thunar) |
-| Status Bar | [waybar](https://github.com/alexays/waybar) |
-| Launcher | [Wofi](https://hg.sr.ht/~scoopta/wofi) |
-| Notifications | [Mako](https://github.com/emersion/mako) - [Libnotify](https://gitlab.gnome.org/GNOME/libnotify) |
-| Screen Locker| [SwayLock](https://github.com/swaywm/swaylock) |
-| Calendar | [Orage](https://gitlab.xfce.org/apps/orage) |
-| Media Tools | [nomacs](https://nomacs.org) - [zathura](https://pwnet.org/projects/zathura) |
+<div align="center">
+  <img src="assets/screenshoots/river/foot-fastfetch.png" alt="Foot and Fastfetch under River" width="45%">
+  <img src="assets/screenshoots/river/waybar.png" alt="Waybar under River" width="45%">
+  <img src="assets/screenshoots/river/wofi.png" alt="Wofi launcher" width="45%">
+  <img src="assets/screenshoots/river/nvim.png" alt="Neovim under River" width="45%">
+</div>
 
 ### Plasma
 
-Just declare Plasma in a basic way
+The Plasma profile enables KDE Plasma through NixOS and applies personal Plasma settings through Plasma Manager. The shared graphical package tier includes Firefox, Chromium, VSCodium, OnlyOffice, media tools, communication clients, and development utilities.
 
 <div align="center">
-  <img src="assets/screenshoots/plasma/general.png" alt="Fastfetch" width="95%">
+  <img src="assets/screenshoots/plasma/general.png" alt="KDE Plasma desktop" width="95%">
 </div>
 
-| Components| |
-|---|---|
-| DE | [KDE/Plasma](https://kde.org/plasma-desktop/) |
-| WM | [KWin](https://invent.kde.org/plasma/kwin) |
-| Terminal | [Konsole](https://apps.kde.org/en/konsole/) |
-| File Manager | [Dolphin](https://invent.kde.org/system/dolphin) - [Photos (Koko)](https://invent.kde.org/graphics/koko) |
-| Media Tools | [Elisa](https://invent.kde.org/multimedia/elisa) - [Okular](https://invent.kde.org/graphics/okular) - [Gwenview](https://invent.kde.org/graphics/gwenview) - [Kamera](https://invent.kde.org/graphics/kamera) |
+## Common commands
+
+Evaluate every flake output:
+
+```bash
+nix flake check --no-build
+```
+
+Build a host without activating it:
+
+```bash
+sudo nixos-rebuild build --flake .#laptop
+sudo nixos-rebuild build --flake .#server
+```
+
+Activate a configuration only after a successful build:
+
+```bash
+sudo nixos-rebuild switch --flake .#laptop
+```
+
+Enter a development shell:
+
+```bash
+nix develop ./shells/go
+```
 
 ## Documentation
 
-In the [docs folder](https://github.com/luantorv/nixconf/tree/main/docs) you can find a summary of the [logic of modules and imports](https://github.com/luantorv/nixconf/blob/main/docs/MODULES.md), detailed documentation on implementing [secrets](https://github.com/luantorv/nixconf/blob/main/docs/SECRETS.md), [keybinds](https://github.com/luantorv/nixconf/blob/main/docs/KEYBINDS.md), [android integration](https://github.com/luantorv/nixconf/blob/main/docs/ANDROID-INTEGRATION.md) and [how to prove or test](https://github.com/luantorv/nixconf/blob/main/docs/INSTALLATION%20and%20UPDATING.md) this configuration.
-
-## Credits
-
-In [CREDITS.md](CREDITS.md) you can find the sources for the images (except for the [screenshoots](https://github.com/luantorv/nixconf/tree/main/assets/screenshoots), obviously) available in this repository.
+| Guide | Purpose |
+|---|---|
+| [Installation and Updating](./docs/INSTALLATION%20and%20UPDATING.md) | Fresh installation, adoption on an existing system, and updates |
+| [Modules and Importing](./docs/MODULES.md) | Architecture, profiles, multi-user composition, and module placement |
+| [Secrets Management](./docs/SECRETS.md) | SOPS bootstrap, recipients, and user-specific secrets |
+| [Android Integration](./docs/ANDROID-INTEGRATION.md) | ADB, MTP, scrcpy, and per-user device access |
+| [River Keybindings](./docs/KEYBINDS.md) | Default River shortcuts |
+| [Credits](./CREDITS.md) | Wallpaper and artwork sources |
 
 ## Disclaimer
 
-This project is primarily designed for personal use.
-
-Feel free to adapt it, fork it, or break it.
+This project is primarily designed for personal use. Review host hardware, users, storage paths, encrypted-secret recipients, and state versions before adapting it to another system.
 
 ## License
 
 Copyright © 2026 Luis Reis Viera
 
-Licensed under the Apache License, Version 2.0. See the `LICENSE` file for details.
+Licensed under the Apache License, Version 2.0. See [LICENSE](./LICENSE) for details.
 
-## Author:
+## Author
 
-- [GitHub](https://github.com/luantorv/) @luantorv
-- **Matrix**: @luis-rv:matrix.org
+- [GitHub](https://github.com/luantorv/) — `@luantorv`
+- Matrix — `@luis-rv:matrix.org`

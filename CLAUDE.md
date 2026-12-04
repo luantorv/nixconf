@@ -4,30 +4,39 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Common Commands
 
-**Rebuild and switch (laptop):**
+**Evaluate all configurations:**
+
 ```bash
-sudo nixos-rebuild switch --flake .#laptop
+nix flake check --no-build
 ```
 
-**Rebuild and switch (server):**
+**Build without activating:**
+
 ```bash
+sudo nixos-rebuild build --flake .#laptop
+sudo nixos-rebuild build --flake .#server
+```
+
+**Activate a verified configuration:**
+
+```bash
+sudo nixos-rebuild switch --flake .#laptop
 sudo nixos-rebuild switch --flake .#server
 ```
 
-**Update flake inputs then rebuild:**
+**Update and validate flake inputs:**
+
 ```bash
 nix flake update
-sudo nixos-rebuild switch --flake .#laptop
+nix flake check --no-build
+sudo nixos-rebuild build --flake .#laptop
+sudo nixos-rebuild build --flake .#server
 ```
 
 **Edit secrets:**
+
 ```bash
 nix run nixpkgs#sops -- secrets/secrets.yaml
-```
-
-**Test a build without switching:**
-```bash
-sudo nixos-rebuild build --flake .#laptop
 ```
 
 ## Architecture
@@ -61,7 +70,7 @@ flake.nix
 
 ### Secrets
 
-Secrets use `sops-nix` with age encryption derived from the user's SSH ed25519 key. `secrets/secrets.yaml` is encrypted and safe to commit. `.sops.yaml` at the repo root declares which age keys can decrypt it. Secrets are declared in `modules/home/sops.nix` and decrypted at activation time. See `docs/SECRETS.md` for the full bootstrap procedure for new machines.
+Secrets use `sops-nix` with age identities derived from SSH ed25519 keys. `secrets/secrets.yaml` is encrypted, while `.sops.yaml` at the repository root declares which age recipients can decrypt it. Luis enables `modules/home/sops.nix` from his personal Home Manager module; other users must declare their own secret set. See `docs/SECRETS.md` for the bootstrap procedure.
 
 ### Adding a New Machine
 

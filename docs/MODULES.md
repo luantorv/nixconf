@@ -40,9 +40,9 @@ The host also configures the Home Manager NixOS module. `sharedModules` makes th
 This module declares the `nixconf.users` option. Each entry supports:
 
 ```nix
-nixconf.users.<name> = {
-  description = "Display name";
-  homeDirectory = "/home/<name>";
+nixconf.users.alice = {
+  description = "Alice";
+  homeDirectory = "/home/alice";
   homeStateVersion = "26.05";
   shell = pkgs.zsh;
   extraGroups = [ "wheel" ];
@@ -117,7 +117,7 @@ Values shared with every Home Manager user can still be passed through `home-man
 
 ## 8. Adding a user
 
-1. Create `users/<name>/default.nix` with a `nixconf.users.<name>` definition.
+1. Create `users/<name>/default.nix` with a `nixconf.users.<name>` definition and a stable `homeStateVersion`.
 2. Optionally create `users/<name>/home.nix` for personal Home Manager settings.
 3. Import `../../users/<name>` from each host where the account should exist.
 4. In that host's `users.nix`, add host-only groups, SSH keys, and a `profiles/home/` module.

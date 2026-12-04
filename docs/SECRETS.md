@@ -1,50 +1,55 @@
 # Secrets Management
 
-Secrets are managed with [sops-nix](https://github.com/mic92/sops-nix) and encrypted with [age](https://age-encryption.org), using the user's SSH ed25519 key as the identity. Encrypted files are safe to commit to a public repository.
+Secrets are managed with [sops-nix](https://github.com/Mic92/sops-nix) and encrypted to [age](https://age-encryption.org) recipients derived from SSH ed25519 keys.
 
-## How it works
+## Repository layout
 
-- `secrets/secrets.yaml` stores all secrets encrypted. It lives in the repo.
-- `secrets/.sops.yaml` tells sops which age keys can decrypt each file. It is plain text.
-- On activation, sops-nix decrypts secrets and places them at the declared paths with the correct permissions.
-- The age key is derived from your SSH private key. No separate age key needs to be generated or stored manually.
+- `.sops.yaml` is at the repository root and lists the authorized age recipients.
+- `secrets/secrets.yaml` contains encrypted values and may be committed.
+- `modules/home/sops.nix` declares Luis's Home Manager secret destinations.
+- `users/luis/home.nix` imports that declaration, so it is not automatically applied to every managed user.
 
----
+The private SSH key and derived age identity must never be committed. The encrypted file is only safe while every authorized private identity remains protected.
 
-## Setup on a new machine
+## Bootstrap a new machine
 
-There is a one-time bootstrapping step because of a circular dependency: sops needs your SSH key to decrypt secrets, but your SSH key is stored encrypted in sops. The solution is to generate a fresh key, register it, and re-encrypt the secrets before applying the configuration.
+There is a bootstrap dependency: the new machine needs an authorized age identity before sops-nix can decrypt its secrets.
 
-### 1. Generate an SSH key
+### 1. Generate an SSH identity on the new machine
+
+Do not overwrite an existing key without backing it up.
 
 ```bash
+install -d -m 700 ~/.ssh
 ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519
 ```
 
-### 2. Derive the age key and store it where sops expects it
+### 2. Derive and store the age identity
+
+The configured Home Manager module reads this file through `sops.age.keyFile`:
 
 ```bash
-mkdir -p ~/.config/sops/age
+install -d -m 700 ~/.config/sops/age
 nix run nixpkgs#ssh-to-age -- -private-key -i ~/.ssh/id_ed25519 > ~/.config/sops/age/keys.txt
 chmod 600 ~/.config/sops/age/keys.txt
 ```
 
-### 3. Get the public age key for this machine
+### 3. Obtain the public age recipient
 
 ```bash
 nix run nixpkgs#ssh-to-age -- -i ~/.ssh/id_ed25519.pub
 ```
 
-This prints something like `age1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx`. Copy it.
+Copy the resulting `age1...` recipient.
 
-### 4. Register the key in `.sops.yaml`
+### 4. Authorize the recipient
 
-Add the new key to `secrets/.sops.yaml`:
+On a machine that can already decrypt `secrets/secrets.yaml`, add the recipient to the root `.sops.yaml`:
 
 ```yaml
 keys:
-  - &laptop age1xxxxxxx...   # existing key
-  - &newmachine age1yyyyyyy... # new key
+  - &laptop age1existing...
+  - &newmachine age1new...
 
 creation_rules:
   - path_regex: secrets/.*\.yaml$
@@ -54,80 +59,54 @@ creation_rules:
           - *newmachine
 ```
 
-### 5. Re-encrypt existing secrets for the new key
+Re-encrypt the file keys and commit both changed files:
 
 ```bash
 nix run nixpkgs#sops -- updatekeys secrets/secrets.yaml
+git add .sops.yaml secrets/secrets.yaml
+git commit -m "authorize new machine secrets"
 ```
 
-Commit the updated `secrets/secrets.yaml` and `secrets/.sops.yaml`.
+The new machine must receive that commit before its first activation.
 
-### 6. Apply the configuration
+### 5. Build and activate
 
 ```bash
-sudo nixos-rebuild switch --flake ~/nixconf#laptop
+nix flake check --no-build
+sudo nixos-rebuild build --flake .#laptop
+sudo nixos-rebuild switch --flake .#laptop
 ```
 
----
+Replace `laptop` with the intended host.
 
-## Adding a new secret
+## Add or edit a secret
 
-### 1. Edit the secrets file
-
-sops decrypts the file, opens your editor, and re-encrypts on save.
+Open the encrypted file through SOPS:
 
 ```bash
 nix run nixpkgs#sops -- secrets/secrets.yaml
 ```
 
-Add your secret following the existing YAML structure:
-
-```yaml
-ssh:
-    id_ed25519: |
-        -----BEGIN OPENSSH PRIVATE KEY-----
-        ...
-    id_ed25519.pub: "ssh-ed25519 AAAA..."
-some_service:
-    api_key: "your-secret-value"
-```
-
-### 2. Declare it in `modules/home/sops.nix`
+Add the encrypted data using the existing YAML structure, then declare its Home Manager destination in `modules/home/sops.nix`:
 
 ```nix
-sops.secrets = {
-  "some_service/api_key" = {
-    path = "${config.home.homeDirectory}/.config/some-service/api_key";
-    mode = "0600";
-  };
+sops.secrets."some_service/api_key" = {
+  path = "${config.home.homeDirectory}/.config/some-service/api_key";
+  mode = "0600";
 };
 ```
 
-### 3. Rebuild
+Evaluate and build before activation. A declaration only needs to change when the secret key, path, permissions, or owning user changes.
 
-```bash
-sudo nixos-rebuild switch --flake ~/nixconf#laptop
-```
+## Secrets for another user
 
----
+Do not import Luis's `modules/home/sops.nix` for another account. Create a user-specific SOPS module and, when isolation is required, a separate encrypted YAML file and matching `.sops.yaml` creation rule. Import that module from the corresponding `users/<name>/home.nix` only.
 
-## Editing an existing secret
+## Files that must remain private
 
-Same as adding one — open the file with sops and edit the value:
-
-```bash
-nix run nixpkgs#sops -- secrets/secrets.yaml
-```
-
-No need to re-declare anything in Nix unless the key name or destination path changes.
-
----
-
-## What must never enter the repository
-
-| File | Reason |
+| File | Purpose |
 |---|---|
-| `~/.ssh/id_ed25519` | Private SSH key |
-| `~/.config/sops/age/keys.txt` | Derived age private key |
+| `~/.ssh/id_ed25519` | SSH private key |
+| `~/.config/sops/age/keys.txt` | Derived private age identity |
 
-The `.gitignore` at the repo root covers common cases, but these files live outside the repo directory so they are not at risk under normal circumstances.
+These paths live outside the repository. Check staged changes with `git diff --cached` before every secrets-related commit.

@@ -1,28 +1,37 @@
 # Android Integration
 
-Packages and options for Android device integration on NixOS.
+Android device support is split between a system capability and per-user authorization.
 
-## Configuration
+## System configuration
+
+`modules/nixos/android.nix` enables GVfs and installs:
+
+- `android-tools` for ADB commands.
+- `libmtp` for MTP file transfer.
+- `scrcpy` for screen mirroring and remote control.
+
+Graphical system profiles import this module. To enable it on another profile, add:
 
 ```nix
-programs.adb.enable = true;
-services.gvfs.enable = true;
-
-nixconf.users.<name>.extraGroups = [ "adbusers" ];
-
-environment.systemPackages = with pkgs; [
-  libmtp
-  mtpfs
-  scrcpy
+imports = [
+  ../../modules/nixos/android.nix
 ];
 ```
 
-## Features
+## User access
 
-### File Transfer (USB)
-Uses MTP via `libmtp` and `mtpfs`. `gvfs` must be enabled as a service for automounting to work in standalone window managers.
+Grant ADB device access only to the users who need it. Add `adbusers` in the host's `users.nix`:
 
-### Screen Mirror / Control
-`scrcpy` streams the Android display into a window and allows full keyboard and mouse control over the device. Requires USB connection with USB debugging enabled on the device, or a network connection via ADB over TCP/IP.
+```nix
+nixconf.users.alice.extraGroups = [ "adbusers" ];
+```
 
-`programs.adb.enable` handles `android-tools`, udev rules, and the `adbusers` group automatically.
+For example, the laptop grants this group to Luis in `hosts/laptop/users.nix`; the server does not.
+
+After adding the group, rebuild and start a new login session so the supplementary group takes effect.
+
+## Usage
+
+- Use a graphical file manager backed by GVfs for MTP transfers.
+- Run `adb devices` to verify USB debugging access.
+- Run `scrcpy` with an Android device connected over USB, or after configuring ADB over TCP/IP.
