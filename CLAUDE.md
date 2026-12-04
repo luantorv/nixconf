@@ -32,30 +32,32 @@ sudo nixos-rebuild build --flake .#laptop
 
 ## Architecture
 
-### Entry Point and Global Variables
+### Entry Point
 
-`flake.nix` is the single entry point. It defines `globalVars` (username, homeDirectory, system, stateVersion, wallpaperDir paths) which are threaded as `specialArgs` into every NixOS and Home Manager module. Both `nixpkgs-old` (25.11) and `nixpkgs-new` (unstable) are instantiated alongside the primary `nixpkgs` (26.05) and made available as `pkgs-old` / `pkgs-new` for packages that need a different nixpkgs version.
+`flake.nix` is the single entry point. It selects the target system and system state version, then passes external module inputs through `specialArgs`. User identities are selected per host rather than defined globally.
 
 ### Layer Structure
 
 ```
 flake.nix
-  └── hosts/<machine>/default.nix   # hardware + selects a profile
-        └── profiles/<profile>.nix  # assembles NixOS + Home Manager module sets
-              ├── modules/nixos/     # system-level config
-              └── modules/home/      # user-level config (via home-manager)
+  └── hosts/<machine>/default.nix
+        ├── profiles/system/<profile>.nix
+        └── hosts/<machine>/users.nix
+              ├── users/<name>/default.nix
+              └── profiles/home/<profile>.nix
 ```
 
-**hosts/** — machine-specific concerns only: hardware config, boot loader, hostname, Docker. The host file selects exactly one profile.
+**hosts/** — machine-specific concerns: hardware, boot loader, hostname, services, system profile, and the users present on that host.
 
-**profiles/** — three options:
-- `minimal.nix` — CLI/TUI only
-- `river.nix` — River (Wayland WM) desktop
-- `niri.nix` — Niri (Wayland WM) desktop, uses the `noctalia` flake input for its shell/bar
+**profiles/system/** — NixOS module sets for minimal, River, and Plasma machines.
 
-**modules/nixos/** — NixOS system modules. `core/` (base, networking, nix settings) is always imported by every profile. Other files (packages, services, security, users, variables) are imported per-profile.
+**profiles/home/** — Home Manager module sets independently assigned to each user.
 
-**modules/home/** — Home Manager modules organized by concern: `desktop/`, `editors/` (Neovim with Lua configs in `editors/lua/`), `files/`, `niri/`, `river/`, `shell/`, `terminal/`, `theme/`, and top-level files for cliphist, sops, and variables. Package lists live in `modules/home/packages/` with one file per profile tier.
+**users/** — reusable account identity and personal Home Manager settings. Host-only groups, SSH keys, and profile selection stay in `hosts/<machine>/users.nix`.
+
+**modules/nixos/** — NixOS system modules. `users.nix` defines `nixconf.users` and generates both NixOS accounts and Home Manager users.
+
+**modules/home/** — Home Manager modules organized by concern: `desktop/`, `editors/`, `files/`, `plasma/`, `river/`, `shell/`, `terminal/`, and `theme/`. Package lists live in `modules/home/packages/`.
 
 ### Secrets
 
@@ -65,5 +67,6 @@ Secrets use `sops-nix` with age encryption derived from the user's SSH ed25519 k
 
 1. Copy `hardware-configuration.nix` from `nixos-generate-config` output into `hosts/<newmachine>/`.
 2. Create `hosts/<newmachine>/default.nix` importing hardware files and a profile.
-3. Add a `nixosConfigurations.<newmachine>` entry in `flake.nix` with the appropriate `specialArgs`.
-4. Bootstrap SOPS for the new machine's SSH key (see `docs/SECRETS.md`).
+3. Create `hosts/<newmachine>/users.nix` and import the required reusable users.
+4. Add a `nixosConfigurations.<newmachine>` entry in `flake.nix` with the appropriate `specialArgs`.
+5. Bootstrap SOPS for each user that enables personal secrets (see `docs/SECRETS.md`).

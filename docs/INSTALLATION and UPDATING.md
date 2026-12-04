@@ -33,19 +33,19 @@ cd /mnt/etc/nixos
 cp /etc/nixos/hardware-configuration.nix hosts/laptop/hardware-configuration.nix
 ```
 
-- Adjust global variables
+- Configure your user
 
-Edit `flake.nix` and set your username and home directory:
+Create `users/youruser/default.nix` with your reusable account definition:
 
 ```nix
-globalVars = {
-  username              = "youruser";
-  homeDirectory         = "/home/youruser";
-  system                = "x86_64-linux";
-  wallpaperDir          = "/home/youruser/Images/Wallpapers"; # Absolute path
-  wallpaperRelativePath = "Images/Wallpapers"; # Relavite to the home
+nixconf.users.youruser = {
+  homeDirectory = "/home/youruser";
+  homeStateVersion = "26.05";
+  extraGroups = [ "networkmanager" "wheel" ];
 };
 ```
+
+Then import that directory and select a Home Manager profile in `hosts/laptop/users.nix`. See `docs/MODULES.md` for a complete example.
 
 - Install
 
@@ -78,19 +78,19 @@ cd ~/nixconf
 cp /etc/nixos/hardware-configuration.nix hosts/laptop/hardware-configuration.nix
 ```
 
-- Adjust global variables
+- Configure your user
 
-Edit `flake.nix` and set your username and home directory:
+Create `users/youruser/default.nix` with your reusable account definition:
 
 ```nix
-globalVars = {
-  username              = "youruser";
-  homeDirectory         = "/home/youruser";
-  system                = "x86_64-linux";
-  wallpaperDir          = "/home/youruser/Images/Wallpapers"; # Absolute path
-  wallpaperRelativePath = "Images/Wallpapers"; # Relavite to the home
+nixconf.users.youruser = {
+  homeDirectory = "/home/youruser";
+  homeStateVersion = "26.05";
+  extraGroups = [ "networkmanager" "wheel" ];
 };
 ```
+
+Then import that directory and select a Home Manager profile in `hosts/laptop/users.nix`. See `docs/MODULES.md` for a complete example.
 
 - Apply
 

@@ -8,7 +8,7 @@ Packages and options for Android device integration on NixOS.
 programs.adb.enable = true;
 services.gvfs.enable = true;
 
-users.users."${globalVars.username}".extraGroups = [ "adbusers" ];
+nixconf.users.<name>.extraGroups = [ "adbusers" ];
 
 environment.systemPackages = with pkgs; [
   libmtp

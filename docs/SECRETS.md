@@ -97,7 +97,7 @@ some_service:
 ```nix
 sops.secrets = {
   "some_service/api_key" = {
-    path = "${globalVars.homeDirectory}/.config/some-service/api_key";
+    path = "${config.home.homeDirectory}/.config/some-service/api_key";
     mode = "0600";
   };
 };

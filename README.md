@@ -2,7 +2,7 @@
 
 My personal [NixOS](https://nixos.org) configuration using [Home Manager](https://github.com/nix-community/home-manager) and [SOPS](https://getsops.io) as a flake module.
 
-Contains several profiles including [minimal.nix](https://github.com/luantorv/nixconf/tree/main/profiles/minimal.nix) (CLI/TUI only), [river.nix](https://github.com/luantorv/nixconf/tree/main/profiles/river.nix) and [plasma.nix](https://github.com/luantorv/nixconf/tree/main/profiles/plasma.nix) with different graphical configurations.
+Contains separate [system profiles](https://github.com/luantorv/nixconf/tree/main/profiles/system) and [Home Manager profiles](https://github.com/luantorv/nixconf/tree/main/profiles/home) for minimal, River, and Plasma configurations. Each host independently selects which users exist and which Home Manager profile each user receives.
 
 ## Structure
 
@@ -13,20 +13,22 @@ Contains several profiles including [minimal.nix](https://github.com/luantorv/ni
 │   ├── INSTALLATION and UPDATING.md
 │   ├── KEYBINDS.md
 │   └── SECRETS.md
-├── flake.nix          # Entry point, global variables
+├── flake.nix          # Flake inputs and NixOS configurations
 ├── hosts/             # Per-machine configuration
 │   ├── laptop/
 │   │   ├── default.nix
 │   │   ├── boot.nix
 │   │   ├── docker.nix
 │   │   ├── hardware-configuration.nix
-│   │   └── hardware.nix
+│   │   ├── hardware.nix
+│   │   └── users.nix
 │   └── server/
 │       ├── default.nix
 │       ├── boot.nix
 │       ├── docker.nix
 │       ├── hardware-configuration.nix
-│       └── harwdare.nix
+│       ├── hardware.nix
+│       └── users.nix
 ├── modules/
 │   ├── home/          # Home Manager modules
 │   │   ├── desktop/
@@ -42,15 +44,22 @@ Contains several profiles including [minimal.nix](https://github.com/luantorv/ni
 │       ├── boot/
 │       ├── core/
 │       └── scripts/
-├── profiles/          # Module bundles per use case
-│   ├── minimal.nix
-│   ├── plasma.nix
-│   └── river.nix
+├── profiles/          # System and Home Manager bundles
+│   ├── home/
+│   │   ├── minimal.nix
+│   │   ├── plasma.nix
+│   │   └── river.nix
+│   └── system/
+│       ├── minimal.nix
+│       ├── plasma.nix
+│       └── river.nix
 ├── shells/            # Dirs with flakes for devShell templates
 │   ├── node/
 │   ├── py-basic/
 │   └── py-notebooks/
 ├── secrets/           # Secrets handled by SOPS
+├── users/             # Reusable user definitions and preferences
+│   └── luis/
 ├── CREDITS.md
 └── README.md
 ```

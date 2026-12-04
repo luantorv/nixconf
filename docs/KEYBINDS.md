@@ -55,7 +55,7 @@ Keyboard shortcuts used by default. You can change them in `nixconf/home-manager
 
 | Keybind | Action |
 |---------|--------|
-| Super + N | Open a floating terminal in globalVars.notesDir |
+| Super + N | Open a floating terminal in `nixconf.notesDirectory` |
 | Super + Shift + N | (Super + N) + create a new note and open it in neovim |
 
 ## Screenshoots
