@@ -10,7 +10,7 @@
     ./hardware.nix
     ./docker.nix
     ./users.nix
-    ../../profiles/system/minimal.nix
+    ../../profiles/system/retro.nix
     ../../modules/nixos/server.nix
   ];
 

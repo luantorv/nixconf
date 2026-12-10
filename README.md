@@ -1,6 +1,6 @@
 # NixConf
 
-Personal NixOS configuration for a Plasma laptop and a minimal server, managed as a flake with Home Manager and SOPS.
+Personal NixOS configuration for a Plasma laptop and a server with a console-style emulation session, managed as a flake with Home Manager and SOPS.
 
 The repository separates machine capabilities from user environments:
 
@@ -14,7 +14,7 @@ The repository separates machine capabilities from user environments:
 | Flake output | Hostname | System profile | Home profile |
 |---|---|---|---|
 | `laptop` | `nichos` | Plasma | Plasma, River |
-| `server` | `server` | Minimal | Minimal |
+| `server` | `server` | Retro | Retro |
 
 Each host selects its users independently and can assign host-specific groups, SSH keys, and Home Manager profiles to them.
 
@@ -35,8 +35,8 @@ Each host selects its users independently and can assign host-specific groups, S
 │   ├── home/               # Reusable Home Manager modules
 │   └── nixos/              # Reusable NixOS modules
 ├── profiles/
-│   ├── home/               # minimal, River, and Plasma user profiles
-│   └── system/             # minimal, River, and Plasma system profiles
+│   ├── home/               # minimal, Retro, River, and Plasma user profiles
+│   └── system/             # minimal, Retro, River, and Plasma system profiles
 ├── shells/                  # Language-specific development flakes
 ├── users/
 │   └── <user>/             # Reusable identity and personal settings
@@ -50,7 +50,13 @@ See [Modules and Importing](./docs/MODULES.md) for the complete composition mode
 
 ### Minimal
 
-The minimal Home Manager profile provides a Zsh and Starship environment with Neovim, yazi, btop, fastfetch/hyfetch, Git utilities, archive tools, and common CLI/TUI programs. The corresponding system profile avoids graphical desktop services and is used by the server.
+The minimal Home Manager profile provides a Zsh and Starship environment with Neovim, yazi, btop, fastfetch/hyfetch, Git utilities, archive tools, and common CLI/TUI programs. The corresponding system profile avoids graphical desktop services and is also the base for Retro.
+
+### Retro
+
+The Retro profile used by `server` presents a password login on tty1 and opens Pegasus in a minimal Sway session. It includes RetroArch with selected cores, standalone emulators, controller support, Bluetooth, and PipeWire audio. `Ctrl+Alt+F2` opens a maintenance login; `Ctrl+Alt+F1` returns to the graphical session. Closing Pegasus returns to the login prompt.
+
+ROM collections are prepared under `~/Games/roms`, with BIOS, saves, and save states in adjacent directories. See [Retro Gaming](./docs/RETRO-GAMING.md) for supported systems, initial setup, controller configuration, and updates.
 
 ### River
 
@@ -106,6 +112,7 @@ nix develop ./shells/go
 | [Modules and Importing](./docs/MODULES.md) | Architecture, profiles, multi-user composition, and module placement |
 | [Secrets Management](./docs/SECRETS.md) | SOPS bootstrap, recipients, and user-specific secrets |
 | [Android Integration](./docs/ANDROID-INTEGRATION.md) | ADB, MTP, scrcpy, and per-user device access |
+| [Retro Gaming](./docs/RETRO-GAMING.md) | Pegasus session, emulators, ROM layout, controllers, and maintenance |
 | [River Keybindings](./docs/KEYBINDS.md) | Default River shortcuts |
 | [Credits](./CREDITS.md) | Wallpaper and artwork sources |
 

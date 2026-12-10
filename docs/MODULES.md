@@ -31,7 +31,7 @@ Each host imports:
 - `./users.nix`, which selects the users present on the machine.
 - Exactly one profile from `profiles/system/`.
 
-For example, the laptop imports `profiles/system/plasma.nix`, while the server imports `profiles/system/minimal.nix`.
+For example, the laptop imports `profiles/system/plasma.nix`, while the server imports `profiles/system/retro.nix`.
 
 Each host also sets `nixconf.flakeConfiguration` to its output name (`laptop` or `server`). The user adapter propagates this value to Home Manager so shared maintenance commands rebuild the current host instead of assuming a particular profile.
 
@@ -104,7 +104,9 @@ Profiles are divided by evaluation domain:
 | `profiles/system/` | NixOS | Boot, services, desktop availability, security, system packages |
 | `profiles/home/` | Home Manager | User packages, dotfiles, shell, editor, and desktop preferences |
 
-The available tiers are `minimal.nix`, `river.nix`, and `plasma.nix`. A system profile does not select a user, and a Home Manager profile does not create a system account.
+The available profiles are `minimal.nix`, `retro.nix`, `river.nix`, and `plasma.nix`. A system profile does not select a user, and a Home Manager profile does not create a system account.
+
+Retro extends the minimal profiles. Its system module provides the authenticated Pegasus session, audio, and controller access; its Home Manager module provides emulators, collections, and writable initial RetroArch settings. The collection definitions live in `modules/home/retro/systems.nix`. See [Retro Gaming](./RETRO-GAMING.md) for the library layout and maintenance workflow.
 
 ## 7. Home Manager values
 
@@ -114,6 +116,8 @@ Repository-specific per-user options live under `config.nixconf`. Currently thes
 
 - `nixconf.notesDirectory`
 - `nixconf.wallpaperRelativePath`
+
+The Retro Home Manager module additionally declares `nixconf.retroDirectory`, defaulting to `~/Games`, for the ROM and BIOS library and RetroArch saves.
 
 Values shared with every Home Manager user can still be passed through `home-manager.extraSpecialArgs`, but identity and personal paths should remain in the user configuration.
 
