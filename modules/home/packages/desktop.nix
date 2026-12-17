@@ -25,7 +25,7 @@
     swappy
 
     chromium
-    zeditor
+    zed-editor
     onlyoffice-desktopeditors
     mpv
     discord
