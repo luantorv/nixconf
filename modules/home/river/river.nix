@@ -60,8 +60,8 @@ in
       # Super + Shift + E -> thunar
       riverctl map normal Super+Shift E spawn thunar
 
-      # Super + C -> VSCodium
-      riverctl map normal Super C spawn codium
+      # Super + C -> Zed Editor
+      riverctl map normal Super C spawn zeditor
 
       # Super + Shift + D -> Discord
       riverctl map normal Super+Shift D spawn discord

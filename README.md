@@ -71,7 +71,7 @@ The River profile provides the River Wayland compositor with Foot, Waybar, Wofi,
 
 ### Plasma
 
-The Plasma profile enables KDE Plasma through NixOS and applies personal Plasma settings through Plasma Manager. The shared graphical package tier includes Firefox, Chromium, VSCodium, OnlyOffice, media tools, communication clients, and development utilities.
+The Plasma profile enables KDE Plasma through NixOS and applies personal Plasma settings through Plasma Manager. The shared graphical package tier includes Firefox, Chromium, Zed Editor, OnlyOffice, media tools, communication clients, and development utilities.
 
 <div align="center">
   <img src="assets/screenshoots/plasma/general.png" alt="KDE Plasma desktop" width="95%">

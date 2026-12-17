@@ -11,7 +11,7 @@ Default River keyboard shortcuts. They are defined in `modules/home/river/river.
 | Super + B | Open/close waybar |
 | Super + V | Open/close clipboard |
 | Super + L | Open/close energy menu |
-| Super + C | Open VSCodium |
+| Super + C | Open Zed Editor |
 | Super + E | Open yazi |
 | Super + U | Open yazi in the removable-media directory |
 | Super + T | Open/close btop |
