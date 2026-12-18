@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luis Reis Viera
 # SPDX-License-Identifier: Apache-2.0
 
-{ sops-nix, ... }:
+{ pkgs, sops-nix, ... }:
 
 {
   imports = [
@@ -16,7 +16,10 @@
   home-manager = {
     useUserPackages = true;
     sharedModules = [ sops-nix.homeManagerModules.sops ];
-    backupFileExtension = "backup";
+    # Plasma can recreate GTK files; preserve each backup on repeated activations.
+    backupCommand = pkgs.writeShellScript "home-manager-backup" ''
+      exec ${pkgs.coreutils}/bin/mv --backup=numbered -- "$1" "$1.backup"
+    '';
   };
 
   nixconf.flakeConfiguration = "laptop";

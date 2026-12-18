@@ -93,7 +93,6 @@
         };
 
         backlight = {
-          device = "intel_backlight";
           format = "LUM: {percent}%";
           tooltip = false;
         };

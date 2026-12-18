@@ -1,17 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Luis Reis Viera
 # SPDX-License-Identifier: Apache-2.0
 
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  boot.kernelModules = [ "ideapad_laptop" ];
-
-  boot.kernelParams = [ 
-    "intel_pstate=active" 
-    "processor.max_cstate=1" 
-  ];
+  # Keep the transplanted NVMe disk available when booting the initrd.
+  boot.initrd.availableKernelModules = [ "nvme" ];
 
   # Add zram
   zramSwap = {

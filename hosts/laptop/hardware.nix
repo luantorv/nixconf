@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Luis
+# SPDX-FileCopyrightText: 2026 Luis Reis Viera
 # SPDX-License-Identifier: Apache-2.0
 
-{ config, pkgs, ... }:
+{ ... }:
 
 {
   # Enable bluetooth
@@ -10,8 +10,6 @@
 
   services.tlp.enable = false;
   services.power-profiles-daemon.enable = true;
-  hardware.cpu.intel.updateMicrocode = true;
-  services.thermald.enable = true;
 
   hardware.graphics.enable = true;
 }

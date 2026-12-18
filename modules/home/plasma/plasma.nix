@@ -7,15 +7,6 @@
   programs.plasma = {
     enable = true;
 
-    input.touchpads = [
-      {
-        name = "SYNA2BA6:00 06CB:CE2D Touchpad";
-        vendorId = "06cb";
-        productId = "ce2d";
-        naturalScroll = true;
-      }
-    ];
-
     kscreenlocker = {
       timeout = 15;
       appearance.wallpaper = "${pkgs.kdePackages.plasma-workspace-wallpapers}/share/wallpapers/ScarletTree";
